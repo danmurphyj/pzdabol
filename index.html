@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIKL — meme coin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <svg width="0" height="0" style="position:absolute;pointer-events:none">
+    <defs>
+      <filter id="pencil">
+        <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.3" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pen: 'Caveat', cursive;
+      --neon: #39ff14;
+      --red:  #ff2020;
+      --gold: #f5c518;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      font-family: var(--pen);
+      color: #f0ede5;
+      scroll-behavior: smooth;
+      background: url('bg.jpg') center/cover fixed no-repeat;
+    }
+    #hero { overflow: hidden; }
+
+    /* ── HERO ── */
+    #hero {
+      width: 100vw; height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: transparent;
+      overflow: hidden;
+      position: relative;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,.38);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: relative; z-index: 20;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 28px; gap: 12px;
+    }
+    .coin-name {
+      font-size: 2.8rem; font-weight: 700; letter-spacing: 3px;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+      filter: url(#pencil);
+    }
+    .nav-links { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      font-family: var(--pen);
+      font-size: 1.15rem; font-weight: 600;
+      padding: 6px 18px;
+      border-radius: 6px;
+      border: 2.5px solid rgba(255,255,255,.65);
+      background: rgba(0,0,0,.55);
+      color: #f0ede5;
+      cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: transform .1s, background .15s;
+      filter: url(#pencil);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255,255,255,.16); transform: translateY(-2px); }
+
+    .btn-buy {
+      border-color: var(--gold); color: var(--gold);
+      font-size: 1.4rem; padding: 6px 24px;
+      animation: pulse-gold 2s infinite;
+    }
+    @keyframes pulse-gold {
+      0%,100% { box-shadow: 0 0 0 0 rgba(245,197,24,0); }
+      50%      { box-shadow: 0 0 18px 6px rgba(245,197,24,.5); }
+    }
+
+    /* ── CA ── */
+    .ca-bar {
+      position: relative; z-index: 20;
+      flex-shrink: 0; align-self: center;
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(0,0,0,.65);
+      border: 2px solid rgba(255,255,255,.2);
+      border-radius: 8px;
+      padding: 5px 16px;
+      cursor: pointer; font-size: 1rem;
+      transition: border-color .2s;
+      filter: url(#pencil);
+      backdrop-filter: blur(6px);
+      max-width: 490px;
+    }
+    .ca-bar:hover { border-color: var(--gold); }
+    .ca-label { color: var(--gold); font-weight: 700; white-space: nowrap; }
+    .ca-addr  { color: #aaa; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ca-ok    { color: var(--neon); font-size: .85rem; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .ca-bar.copied .ca-ok { opacity: 1; }
+
+    /* ── STAGE ── */
+    .stage {
+      position: relative; z-index: 5;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 24px;
+      padding: 10px 0 0;
+    }
+
+    /* ── POLYGRAPH ── */
+    .polygraph {
+      flex-shrink: 0;
+      width: 320px;
+      align-self: flex-end;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 12px;
+      padding: 20px 18px 18px;
+      background: rgba(0,0,0,.80);
+      border: 2.5px solid #1e301e;
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 60px rgba(0,0,0,.7), inset 0 0 40px rgba(0,15,0,.5);
+    }
+
+    .poly-header {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%;
+    }
+    .poly-title {
+      font-size: 1.05rem; letter-spacing: 3px; color: #3a5a3a;
+      text-transform: uppercase; filter: url(#pencil);
+    }
+    .poly-led {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--neon); box-shadow: 0 0 8px var(--neon);
+      animation: led 1.3s ease-in-out infinite;
+    }
+    @keyframes led { 0%,100%{opacity:1;} 50%{opacity:.1;} }
+
+    #polyCanvas {
+      display: block;
+      width: 284px; height: 200px;   /* big canvas */
+      background: #030c03;
+      border: 1.5px solid #162016;
+      border-radius: 5px;
+      box-shadow: inset 0 0 28px rgba(0,20,0,.9);
+    }
+
+    .poly-ticks {
+      display: flex; justify-content: space-between;
+      width: 284px;
+      font-size: .72rem; color: #263826; letter-spacing: 1px;
+    }
+
+    .lie-block {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      min-height: 110px; justify-content: center;
+    }
+    .lie-text {
+      font-size: 6rem; font-weight: 700; line-height: 1;
+      color: var(--red);
+      text-shadow: 0 0 22px var(--red), 0 0 55px #ff000044;
+      letter-spacing: 14px;
+      opacity: 0; transition: opacity .2s;
+      filter: url(#pencil);
+    }
+    .lie-text.show { opacity:1; animation: lie-blink .5s step-end infinite; }
+    @keyframes lie-blink { 0%,100%{opacity:1;} 50%{opacity:.07;} }
+
+    .lie-sub {
+      font-size: 1rem; color: #773333; letter-spacing: 4px;
+      text-transform: uppercase; opacity: 0; transition: opacity .2s;
+      filter: url(#pencil);
+    }
+    .lie-sub.show { opacity:1; }
+
+    /* ── CHARACTER ── */
+    .char-col {
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    #persImg {
+      display: block;
+      height: calc(100vh - 120px);
+      width: auto;
+      vertical-align: bottom;
+      filter: drop-shadow(0 4px 50px rgba(0,0,0,.9));
+      user-select: none;
+    }
+
+    /* Speech bubble — inside stage, near character's head */
+    .bubble {
+      position: absolute;
+      top: 16px;               /* внутри stage, ниже CA */
+      left: 50%;
+      transform: translateX(-50%) scale(.85);
+      transform-origin: top center;
+      background: rgba(255,255,255,.97);
+      color: #111;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 1.35rem; font-weight: 600; line-height: 1.4;
+      max-width: 280px;
+      white-space: normal;
+      text-align: center;
+      filter: url(#pencil);
+      box-shadow: 0 6px 28px rgba(0,0,0,.4);
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s, transform .3s;
+      z-index: 30;
+    }
+    .bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    /* tail pointing down toward character */
+    .bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%; left: 50%; transform: translateX(-50%);
+      border: 10px solid transparent;
+      border-top-color: rgba(255,255,255,.97);
+    }
+
+    /* Quote button */
+    .quote-wrap {
+      position: absolute;
+      bottom: 18px;
+      left: 50%; transform: translateX(-50%);
+      z-index: 20;
+    }
+    .btn-quote {
+      font-size: 1.3rem;
+      border-color: var(--neon); color: var(--neon);
+      animation: pulse-green 2.5s 1s infinite;
+    }
+    .btn-quote:hover { transform: translateY(-2px); }
+    @keyframes pulse-green {
+      0%,100% { box-shadow: 0 0 0 0 rgba(57,255,20,0); }
+      50%      { box-shadow: 0 0 16px 6px rgba(57,255,20,.35); }
+    }
+  /* ══════════════════════════════
+     LOAD ANIMATIONS (hero)
+  ══════════════════════════════ */
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-28px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(36px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity:0; transform: translateX(-52px); }
+    to   { opacity:1; transform: translateX(0); }
+  }
+  @keyframes popIn {
+    from { opacity:0; transform: scale(0.78); }
+    to   { opacity:1; transform: scale(1); }
+  }
+
+  .coin-name                   { animation: fadeDown .6s ease both .05s; }
+  .nav-links > a:nth-child(1)  { animation: fadeDown .5s ease both .15s; }
+  .nav-links > a:nth-child(2)  { animation: fadeDown .5s ease both .25s; }
+  .nav-links > a:nth-child(3)  { animation: fadeDown .5s ease both .35s; }
+  .nav-links > a:nth-child(4)  { animation: fadeDown .5s ease both .45s; }
+  .ca-bar                      { animation: fadeUp   .6s ease both .55s; }
+  .polygraph                   { animation: fadeLeft .7s ease both .65s; }
+  #persImg                     { animation: fadeUp   .9s ease both .35s; }
+  .quote-wrap                  { animation: popIn    .5s ease both 1.0s; }
+
+  /* ══════════════════════════════
+     SCROLL REVEAL
+  ══════════════════════════════ */
+  .reveal {
+    opacity: 0;
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.up    { transform: translateY(44px); }
+  .reveal.left  { transform: translateX(-52px); }
+  .reveal.right { transform: translateX(52px); }
+  .reveal.zoom  { transform: scale(0.82); }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  .d1 { transition-delay: .08s; }
+  .d2 { transition-delay: .18s; }
+  .d3 { transition-delay: .28s; }
+  .d4 { transition-delay: .38s; }
+  .d5 { transition-delay: .48s; }
+  .d6 { transition-delay: .58s; }
+
+  /* ══════════════════════════════
+     ABOUT SECTION
+  ══════════════════════════════ */
+  #about {
+    background: rgba(0,0,0,.72);
+    padding: 90px 24px 100px;
+    position: relative;
+    overflow: hidden;
+  }
+  #about::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 38px,
+        rgba(255,255,255,.025) 38px,
+        rgba(255,255,255,.025) 39px
+      );
+    pointer-events: none;
+  }
+
+  .about-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+  }
+
+  .about-tag {
+    font-size: 1rem; letter-spacing: 4px; color: #444;
+    text-transform: uppercase; filter: url(#pencil);
+  }
+
+  .about-title {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 700; text-align: center; line-height: 1.15;
+    color: #e8e4d8;
+    filter: url(#pencil);
+  }
+  .gold { color: var(--gold); }
+
+  /* Cards */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    width: 100%;
+  }
+
+  .about-card {
+    background: rgba(255,255,255,.04);
+    border: 2px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+    padding: 32px 28px;
+    display: flex; flex-direction: column; gap: 14px;
+    transition: border-color .25s, transform .25s;
+  }
+  .about-card:hover {
+    border-color: rgba(245,197,24,.35);
+    transform: translateY(-4px);
+  }
+  .about-card.highlight {
+    border-color: rgba(255,32,32,.22);
+    background: rgba(255,20,20,.05);
+  }
+  .about-card.highlight:hover { border-color: rgba(255,32,32,.55); }
+
+  .card-icon { font-size: 2.4rem; line-height: 1; }
+
+  .about-card h3 {
+    font-size: 1.7rem; font-weight: 700; color: #e8e4d8;
+    filter: url(#pencil);
+  }
+  .about-card p {
+    font-size: 1.2rem; color: #888; line-height: 1.55;
+  }
+
+  .about-card blockquote {
+    border-left: 3px solid var(--gold);
+    padding: 10px 16px;
+    margin: 0;
+    font-size: 1.25rem; font-weight: 600;
+    color: #d4c98a;
+    background: rgba(245,197,24,.06);
+    border-radius: 0 8px 8px 0;
+    filter: url(#pencil);
+  }
+  .red-quote {
+    border-left-color: var(--red) !important;
+    color: #cc6666 !important;
+    background: rgba(255,32,32,.06) !important;
+  }
+
+  /* Footer */
+  .about-footer {
+    text-align: center; display: flex; flex-direction: column; gap: 12px;
+    margin-top: 12px;
+  }
+  .footer-big {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 700; color: #e8e4d8;
+    filter: url(#pencil);
+  }
+  .footer-small {
+    font-size: 1.2rem; color: #555; max-width: 540px; margin: 0 auto; line-height: 1.5;
+  }
+  /* ══════════════════════════════
+     ABOUT — image layout
+  ══════════════════════════════ */
+  .about-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 64px;
+    width: 100%;
+  }
+  .about-img-col { flex-shrink: 0; width: 300px; }
+  .about-img {
+    width: 100%;
+    border-radius: 18px;
+    filter: drop-shadow(0 8px 40px rgba(0,0,0,.7));
+    display: block;
+  }
+  .about-content {
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column; gap: 36px;
+  }
+
+  /* ══════════════════════════════
+     MEMES
+  ══════════════════════════════ */
+  #memes {
+    background: rgba(0,0,0,.65);
+    padding: 90px 24px 100px;
+    position: relative;
+  }
+  #memes::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 38px,
+      rgba(255,255,255,.02) 38px, rgba(255,255,255,.02) 39px
+    );
+    pointer-events: none;
+  }
+  .memes-inner {
+    max-width: 1080px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: center; gap: 48px;
+  }
+  .section-title {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 700; text-align: center;
+    color: #e8e4d8; filter: url(#pencil);
+  }
+  .memes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+  }
+  .meme-card {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,.08);
+    aspect-ratio: 1 / 1;
+    transition: transform .25s, border-color .25s;
+    cursor: pointer;
+  }
+  .meme-card:hover {
+    transform: scale(1.03);
+    border-color: rgba(245,197,24,.4);
+  }
+  .meme-ph {
+    width: 100%; height: 100%;
+    background: #111;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 10px;
+    color: #333; font-size: 1.1rem;
+    font-family: var(--pen);
+    letter-spacing: 1px;
+    border: 2px dashed #222;
+  }
+
+  /* ══════════════════════════════
+     FOOTER
+  ══════════════════════════════ */
+  #footer {
+    background: rgba(0,0,0,.80);
+    border-top: 1px solid rgba(255,255,255,.07);
+    padding: 48px 24px 32px;
+  }
+  .footer-inner {
+    max-width: 1080px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 28px;
+  }
+  .footer-top {
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-logo {
+    font-size: 2.2rem; font-weight: 700; letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 1px 1px 0 #000;
+    filter: url(#pencil);
+  }
+  .footer-links {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .footer-link {
+    font-family: var(--pen); font-size: 1.05rem; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+    color: #777; text-decoration: none;
+    padding: 5px 14px;
+    border: 1.5px solid rgba(255,255,255,.12);
+    border-radius: 6px;
+    transition: color .18s, border-color .18s;
+  }
+  .footer-link:hover { color: #f0ede5; border-color: rgba(255,255,255,.35); }
+  .footer-buy { color: var(--gold) !important; border-color: rgba(245,197,24,.35) !important; }
+  .footer-buy:hover { border-color: var(--gold) !important; }
+
+  .footer-ca {
+    display: inline-flex; align-items: center; gap: 10px;
+    align-self: flex-start;
+    background: rgba(255,255,255,.04);
+    border: 1.5px solid rgba(255,255,255,.1);
+    border-radius: 8px; padding: 6px 16px;
+    cursor: pointer; font-size: .95rem; color: #666;
+    transition: border-color .2s;
+    font-family: var(--pen);
+    position: relative;
+  }
+  .footer-ca:hover { border-color: var(--gold); color: #999; }
+  .footer-ca .ca-label { color: var(--gold); font-weight: 700; }
+  .footer-ca-ok {
+    color: var(--neon); font-size: .82rem;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  .footer-ca.copied .footer-ca-ok { opacity: 1; }
+
+  .footer-divider {
+    height: 1px; background: rgba(255,255,255,.06);
+  }
+  .footer-bottom {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 1rem; color: #333;
+    font-family: var(--pen);
+  }
+  .footer-disc { font-size: .9rem; color: #282828; }
+
+  /* ══════════════════════════════
+     TABLET  ≤ 900px
+  ══════════════════════════════ */
+  @media (max-width: 900px) {
+    .coin-name { font-size: 2rem; }
+    .btn { font-size: 1rem; padding: 5px 14px; }
+    .btn-buy { font-size: 1.15rem; padding: 5px 18px; }
+    .polygraph { width: 260px; }
+    #polyCanvas { width: 228px; height: 160px; }
+    .poly-ticks { width: 228px; }
+    .lie-text { font-size: 4.5rem; }
+    #persImg { height: calc(100vh - 110px); }
+  }
+
+  /* ══════════════════════════════
+     MOBILE  ≤ 600px
+  ══════════════════════════════ */
+  @media (max-width: 600px) {
+    /* NAV */
+    nav { padding: 8px 12px; gap: 8px; }
+    .coin-name { font-size: 1.7rem; letter-spacing: 1px; }
+    .nav-links { gap: 6px; }
+    .btn { padding: 5px 9px; font-size: .95rem; gap: 4px; }
+    .btn-label { display: none; }          /* только иконки */
+    .btn-buy { padding: 5px 16px; font-size: 1.1rem; }
+
+    /* CA */
+    .ca-bar { max-width: calc(100vw - 24px); padding: 4px 12px; }
+    .ca-addr { font-size: .78rem; max-width: 160px; }
+
+    /* STAGE — вертикальная стопка */
+    .stage {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 8px 12px 10px;
+    }
+
+    /* CHARACTER */
+    .char-col { order: 1; width: 100%; justify-content: center; }
+    #persImg {
+      height: 38vh;
+      width: auto;
+      max-width: 92vw;
+    }
+
+    /* Bubble */
+    .bubble {
+      font-size: 1rem;
+      max-width: 200px;
+      padding: 10px 14px;
+      top: 10px;
+    }
+
+    /* Quote button */
+    .quote-wrap { bottom: 6px; }
+    .btn-quote { font-size: 1rem; padding: 5px 14px; }
+
+    /* POLYGRAPH */
+    .polygraph {
+      order: 2;
+      width: 100%;
+      max-width: 400px;
+      align-self: center;
+      padding: 12px 14px 12px;
+      gap: 8px;
+    }
+    #polyCanvas { width: 100%; height: 110px; }
+    .poly-ticks { width: 100%; }
+    .lie-block { min-height: 64px; }
+    .lie-text { font-size: 3.8rem; letter-spacing: 8px; }
+    .lie-sub  { font-size: .8rem; letter-spacing: 2px; }
+
+    /* ABOUT */
+    #about { padding: 50px 14px 60px; }
+    .about-layout { flex-direction: column; gap: 32px; }
+    .about-img-col { width: 100%; max-width: 280px; align-self: center; }
+    .about-content { gap: 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 14px; }
+    .about-card { padding: 20px 16px; }
+    .about-card h3 { font-size: 1.4rem; }
+    .about-card p  { font-size: 1rem; }
+    .about-card blockquote { font-size: 1.05rem; }
+    .footer-big   { font-size: 1.9rem; }
+    .footer-small { font-size: 1rem; }
+
+    /* MEMES */
+    #memes { padding: 50px 14px 60px; }
+    .memes-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    /* FOOTER */
+    #footer { padding: 36px 14px 24px; }
+    .footer-top { flex-direction: column; align-items: flex-start; }
+    .footer-logo { font-size: 1.8rem; }
+    .footer-links { gap: 8px; }
+    .footer-link { font-size: .95rem; padding: 4px 10px; }
+  }
+  </style>
+</head>
+<body>
+<section id="hero">
+
+  <nav>
+    <span class="coin-name">$MIKL</span>
+    <div class="nav-links">
+      <a class="btn" href="https://t.me/YOUR_TG" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.9l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.978.659z"/></svg>
+        <span class="btn-label">Telegram</span>
+      </a>
+      <a class="btn" href="https://x.com/YOUR_X" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        <span class="btn-label">X</span>
+      </a>
+      <a class="btn" href="https://dexscreener.com/YOUR_DEX" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="btn-label">Dexscreener</span>
+      </a>
+      <a class="btn btn-buy" href="https://YOUR_BUY_LINK" target="_blank" rel="noopener">💰 BUY</a>
+    </div>
+  </nav>
+
+  <div class="ca-bar" id="caBar" onclick="copyCA()">
+    <span class="ca-label">CA:</span>
+    <span class="ca-addr" id="caText">0x000000000000000000000000000000000000DEAD</span>
+    <span class="ca-ok">✓ Copied!</span>
+  </div>
+
+  <div class="stage">
+
+    <!-- POLYGRAPH -->
+    <div class="polygraph">
+      <div class="poly-header">
+        <span class="poly-title">Polygraph</span>
+        <span class="poly-led"></span>
+      </div>
+      <canvas id="polyCanvas"></canvas>
+      <div class="poly-ticks">
+        <span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span>
+      </div>
+      <div class="lie-block">
+        <div class="lie-text" id="lieText">LIE</div>
+        <div class="lie-sub"  id="lieSub">LIE DETECTED</div>
+      </div>
+    </div>
+
+    <!-- CHARACTER -->
+    <div class="char-col">
+      <img id="persImg" src="pers.png" alt="character" draggable="false" />
+      <div class="bubble" id="bubble"></div>
+      <div class="quote-wrap">
+        <button class="btn btn-quote" onclick="showQuote()">🎤 What does he think?</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ABOUT
+═══════════════════════════════════════ -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-layout">
+
+      <!-- LEFT IMAGE -->
+      <div class="about-img-col reveal left">
+        <img src="about.png" alt="Michael Saylor" class="about-img" />
+      </div>
+
+      <!-- RIGHT CONTENT -->
+      <div class="about-content">
+        <div class="about-tag reveal up">// ORIGIN STORY</div>
+        <h2 class="about-title reveal up d1">Who is <span class="gold">Michael J. Saylor</span>?</h2>
+
+        <div class="about-grid">
+          <div class="about-card reveal up d1">
+            <div class="card-icon">📢</div>
+            <h3>The Promise</h3>
+            <blockquote>"I will never sell my Bitcoin."</blockquote>
+            <p>He said it everywhere. Repeatedly.</p>
+          </div>
+          <div class="about-card highlight reveal up d2">
+            <div class="card-icon">💸</div>
+            <h3>The Plot Twist</h3>
+            <blockquote class="red-quote">"We sold another $XXX million in BTC…"</blockquote>
+            <p>Quarter after quarter. Like clockwork.</p>
+          </div>
+          <div class="about-card reveal up d3">
+            <div class="card-icon">🐸</div>
+            <h3>The Meme</h3>
+            <blockquote>"But didn't you say you'd never sell?"</blockquote>
+            <p>The internet never forgets.</p>
+          </div>
+        </div>
+
+        <div class="about-footer reveal up d4">
+          <p class="footer-big">Don't trust. <span class="gold">Verify.</span></p>
+          <p class="footer-small">Words are cheap — especially in crypto.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     MEMES
+═══════════════════════════════════════ -->
+<section id="memes">
+  <div class="memes-inner">
+    <div class="about-tag reveal up">// MEME GALLERY</div>
+    <h2 class="section-title reveal up d1">His <span class="gold">Greatest Hits</span></h2>
+
+    <div class="memes-grid">
+      <div class="meme-card reveal zoom d1"><div class="meme-ph">🖼 meme_1.jpg</div></div>
+      <div class="meme-card reveal zoom d2"><div class="meme-ph">🖼 meme_2.jpg</div></div>
+      <div class="meme-card reveal zoom d3"><div class="meme-ph">🖼 meme_3.jpg</div></div>
+      <div class="meme-card reveal zoom d4"><div class="meme-ph">🖼 meme_4.jpg</div></div>
+      <div class="meme-card reveal zoom d5"><div class="meme-ph">🖼 meme_5.jpg</div></div>
+      <div class="meme-card reveal zoom d6"><div class="meme-ph">🖼 meme_6.jpg</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer id="footer">
+  <div class="footer-inner">
+
+    <div class="footer-top reveal up">
+      <span class="footer-logo">$MIKL</span>
+      <div class="footer-links">
+        <a href="https://t.me/YOUR_TG" target="_blank" rel="noopener" class="footer-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.9l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.978.659z"/></svg>
+          Telegram
+        </a>
+        <a href="https://x.com/YOUR_X" target="_blank" rel="noopener" class="footer-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          X
+        </a>
+        <a href="https://dexscreener.com/YOUR_DEX" target="_blank" rel="noopener" class="footer-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Dexscreener
+        </a>
+        <a href="https://YOUR_BUY_LINK" target="_blank" rel="noopener" class="footer-link footer-buy">💰 BUY</a>
+      </div>
+    </div>
+
+    <div class="footer-ca reveal up d1" onclick="copyCAFooter()">
+      <span class="ca-label">CA:</span>
+      <span id="caText2">0x000000000000000000000000000000000000DEAD</span>
+      <span class="footer-ca-ok" id="footerCaOk">✓ Copied!</span>
+    </div>
+
+    <div class="footer-divider"></div>
+
+    <div class="footer-bottom reveal up d2">
+      <p>© 2025 $MIKL — All rights reserved (sort of).</p>
+      <p class="footer-disc">Not financial advice. $MIKL is a meme token for entertainment purposes only. Do your own research.</p>
+    </div>
+
+  </div>
+</footer>
+
+<script>
+/* CA */
+function copyCA() {
+  const t = document.getElementById('caText').textContent.trim();
+  navigator.clipboard.writeText(t).catch(() => {
+    const el = Object.assign(document.createElement('textarea'), { value: t });
+    document.body.appendChild(el); el.select(); document.execCommand('copy'); el.remove();
+  });
+  document.getElementById('caBar').classList.add('copied');
+  setTimeout(() => document.getElementById('caBar').classList.remove('copied'), 1800);
+}
+function copyCAFooter() {
+  const t = document.getElementById('caText2').textContent.trim();
+  navigator.clipboard.writeText(t).catch(() => {
+    const el = Object.assign(document.createElement('textarea'), { value: t });
+    document.body.appendChild(el); el.select(); document.execCommand('copy'); el.remove();
+  });
+  const fc = document.querySelector('.footer-ca');
+  fc.classList.add('copied');
+  setTimeout(() => fc.classList.remove('copied'), 1800);
+}
+
+/* Quotes */
+const QUOTES = [
+  'I will never sell Bitcoin.',
+  'Crypto is a scam. Not a single cent.',
+  'Blockchain will crash tomorrow.',
+  'NFTs are total nonsense, I will never buy one.',
+  'Bitcoin is not worth more than $1000.',
+  'Regulators will destroy crypto this year.',
+];
+let qIdx = 0, qTimer = null;
+
+function showQuote() {
+  const b = document.getElementById('bubble');
+  b.textContent = QUOTES[qIdx++ % QUOTES.length];
+  b.classList.add('show');
+  document.getElementById('lieText').classList.add('show');
+  document.getElementById('lieSub').classList.add('show');
+  triggerLie();
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    b.classList.remove('show');
+    document.getElementById('lieText').classList.remove('show');
+    document.getElementById('lieSub').classList.remove('show');
+  }, 5000);
+}
+
+/* Polygraph */
+const polyEl = document.getElementById('polyCanvas');
+
+function initPoly() {
+  polyEl.width  = polyEl.offsetWidth  || 284;
+  polyEl.height = polyEl.offsetHeight || 200;
+}
+window.addEventListener('resize', initPoly);
+initPoly();
+
+const px  = polyEl.getContext('2d');
+let pts   = [];
+let phase = 0;
+let lieLeft = 0;
+
+function triggerLie() { lieLeft = 220; }
+
+function resetPts() {
+  pts = Array.from({ length: polyEl.width }, () => polyEl.height / 2);
+}
+resetPts();
+
+function drawPoly() {
+  const W = polyEl.width, H = polyEl.height;
+  if (!W || !H) { requestAnimationFrame(drawPoly); return; }
+  if (pts.length !== W) resetPts();
+
+  const lying = lieLeft > 0;
+  if (lying) lieLeft--;
+
+  /* BG */
+  px.fillStyle = '#030c03';
+  px.fillRect(0, 0, W, H);
+
+  /* Grid */
+  px.strokeStyle = '#0b1a0b'; px.lineWidth = 0.5;
+  for (let y = 0; y < H; y += 16) { px.beginPath(); px.moveTo(0,y); px.lineTo(W,y); px.stroke(); }
+  for (let x = 0; x < W; x += 24) { px.beginPath(); px.moveTo(x,0); px.lineTo(x,H); px.stroke(); }
+
+  /* Sweep glow */
+  const sw = (Date.now() / 18) % W;
+  const g  = px.createLinearGradient(sw - 40, 0, sw, 0);
+  g.addColorStop(0, 'rgba(0,255,60,0)');
+  g.addColorStop(1, 'rgba(0,255,60,0.07)');
+  px.fillStyle = g; px.fillRect(0, 0, W, H);
+
+  /* New sample */
+  phase += lying ? 0.42 : 0.06;
+  const amp = lying
+    ? 36 + Math.sin(phase * 2.8) * 18 + Math.random() * 22
+    :  5  + Math.sin(phase * 0.35) * 2.5;
+  const ny = H / 2 + Math.sin(phase) * amp + (lying ? (Math.random() - .5) * 28 : 0);
+  pts.shift();
+  pts.push(Math.max(3, Math.min(H - 3, ny)));
+
+  /* Wave */
+  px.beginPath();
+  px.strokeStyle = lying ? '#ff3030' : '#2eee55';
+  px.lineWidth   = lying ? 2.5 : 1.8;
+  px.shadowColor = lying ? '#ff000099' : '#00ff5088';
+  px.shadowBlur  = lying ? 14 : 8;
+  pts.forEach((y, x) => x === 0 ? px.moveTo(x, y) : px.lineTo(x, y));
+  px.stroke();
+  px.shadowBlur = 0;
+
+  /* Live dot */
+  const ly = pts[pts.length - 1];
+  px.beginPath();
+  px.arc(W - 1, ly, lying ? 5 : 3.5, 0, Math.PI * 2);
+  px.fillStyle  = lying ? '#ff4444' : '#44ff88';
+  px.shadowColor = px.fillStyle; px.shadowBlur = 12;
+  px.fill(); px.shadowBlur = 0;
+
+  requestAnimationFrame(drawPoly);
+}
+drawPoly();
+
+/* ── Scroll reveal ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
