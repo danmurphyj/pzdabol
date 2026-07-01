@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MICROBRAIN — meme coin</title>
+  <link rel="icon" href="favicon.ico" />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap" rel="stylesheet" />
 
   <svg width="0" height="0" style="position:absolute;pointer-events:none">
@@ -132,6 +133,55 @@
       justify-content: center;
       gap: 24px;
       padding: 10px 0 0;
+    }
+
+    /* ── SAYLOR CARD ── */
+    .saylor-card {
+      position: fixed;
+      left: 28px;
+      bottom: 48px;
+      z-index: 9999;
+      width: 420px;
+      display: flex; flex-direction: column; gap: 20px;
+      padding: 30px 28px 26px;
+      background: rgba(6,2,14,.93);
+      border: 2.5px solid rgba(200,75,255,.35);
+      border-radius: 18px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 0 80px rgba(0,0,0,.9), inset 0 0 50px rgba(10,0,20,.6), 0 0 0 1px rgba(200,75,255,.1);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .saylor-card:active { cursor: grabbing; }
+    .saylor-card:hover {
+      border-color: rgba(200,75,255,.6);
+      box-shadow: 0 0 100px rgba(0,0,0,.95), inset 0 0 50px rgba(10,0,20,.6), 0 0 32px rgba(200,75,255,.2);
+    }
+    .saylor-drag-hint {
+      position: absolute;
+      top: 12px; right: 16px;
+      font-size: .9rem; color: #3a1a4a; letter-spacing: 1px;
+      pointer-events: none; font-family: var(--pen);
+    }
+    .saylor-tag {
+      font-size: 1rem; letter-spacing: 3px; color: #4a2a5a;
+      text-transform: uppercase; filter: url(#pencil);
+    }
+    .saylor-name {
+      font-size: 2.2rem; font-weight: 700; color: var(--brain);
+      filter: url(#pencil); line-height: 1.2;
+    }
+    .saylor-text {
+      font-size: 1.45rem; color: #888; line-height: 1.55;
+      filter: url(#pencil);
+    }
+    .saylor-laugh {
+      font-size: 2.2rem; font-weight: 700; color: var(--gold);
+      filter: url(#pencil); letter-spacing: 2px;
+    }
+    .saylor-divider {
+      height: 1px; background: rgba(200,75,255,.2);
     }
 
     /* ── POLYGRAPH ── */
@@ -612,9 +662,12 @@
       padding: 8px 12px 10px;
     }
 
+    .saylor-card { display: none; }
     .char-col { order: 1; width: 100%; justify-content: center; }
+
     #persImg {
-      height: 38vh;
+      height: 58vh !important;
+      max-height: none !important;
       width: auto;
       max-width: 92vw;
     }
@@ -623,7 +676,7 @@
       font-size: 1rem;
       max-width: 200px;
       padding: 10px 14px;
-      top: 10px;
+      top: 22vh;
     }
 
     .quote-wrap { bottom: 6px; }
@@ -672,29 +725,30 @@
   <nav>
     <span class="coin-name">$MICROBRAIN</span>
     <div class="nav-links">
-      <a class="btn" href="https://t.me/YOUR_TG" target="_blank" rel="noopener">
+      <a class="btn" href="https://t.me/microbrain_meme" target="_blank" rel="noopener">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.9l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.978.659z"/></svg>
         <span class="btn-label">Telegram</span>
       </a>
-      <a class="btn" href="https://x.com/YOUR_X" target="_blank" rel="noopener">
+      <a class="btn" href="https://x.com/microbrain_meme" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
         <span class="btn-label">X</span>
       </a>
-      <a class="btn" href="https://dexscreener.com/YOUR_DEX" target="_blank" rel="noopener">
+      <a class="btn" href="https://dexscreener.com/solana/jabrz4eq2hhfxubzavzs69qxqwg93qk9721n3h5prqgp" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         <span class="btn-label">Dexscreener</span>
       </a>
-      <a class="btn btn-buy" href="https://YOUR_BUY_LINK" target="_blank" rel="noopener">🧠 BUY</a>
+      <a class="btn btn-buy" href="https://swap.pump.fun/?input=So11111111111111111111111111111111111111112&output=GpcVEzMUaRpKHJ1RpGtk5hv6vHJn6KFqwEJEGEahpump" target="_blank" rel="noopener">🧠 BUY</a>
     </div>
   </nav>
 
   <div class="ca-bar" id="caBar" onclick="copyCA()">
     <span class="ca-label">CA:</span>
-    <span class="ca-addr" id="caText">0x000000000000000000000000000000000000DEAD</span>
+    <span class="ca-addr" id="caText">GpcVEzMUaRpKHJ1RpGtk5hv6vHJn6KFqwEJEGEahpump</span>
     <span class="ca-ok">✓ Copied!</span>
   </div>
 
   <div class="stage">
+
 
     <!-- BRAIN SCANNER (ex-polygraph) -->
     <div class="polygraph">
@@ -877,6 +931,54 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
 </script>
+
+<!-- SAYLOR DRAGGABLE CARD -->
+<div class="saylor-card" id="saylorCard">
+  <span class="saylor-drag-hint">✦ drag me</span>
+  <span class="saylor-tag">// about</span>
+  <div class="saylor-name">Michael Saylor</div>
+  <div class="saylor-divider"></div>
+  <div class="saylor-text">
+    Spent 3 years buying Bitcoin at an average price of $75K.
+    Said he would <em style="color:#c84bff;font-style:normal">never</em> sell.
+    Now selling at a <em style="color:#ff2020;font-style:normal">~30% loss</em> to pay dividends.
+  </div>
+  <div class="saylor-divider"></div>
+  <div class="saylor-text" style="color:#666">
+    Only a person with a very small brain could pull this off.
+  </div>
+  <div class="saylor-laugh">What a loser. Ha-ha-ha.</div>
+</div>
+
+<script>
+(function () {
+  const card = document.getElementById('saylorCard');
+  let dragging = false, ox = 0, oy = 0;
+
+  card.addEventListener('mousedown', function (e) {
+    dragging = true;
+    const r = card.getBoundingClientRect();
+    ox = e.clientX - r.left;
+    oy = e.clientY - r.top;
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', function (e) {
+    if (!dragging) return;
+    let x = e.clientX - ox;
+    let y = e.clientY - oy;
+    x = Math.max(0, Math.min(window.innerWidth  - card.offsetWidth,  x));
+    y = Math.max(0, Math.min(window.innerHeight - card.offsetHeight, y));
+    card.style.left   = x + 'px';
+    card.style.top    = y + 'px';
+    card.style.bottom = 'auto';
+  });
+
+  document.addEventListener('mouseup', function () { dragging = false; });
+})();
+</script>
+
 </body>
 </html>
